@@ -12,7 +12,7 @@ SYSTEM_PROMPT = (
 
 
 class ChatModel:
-    def __init__(self, model: str = "llama-3.3-70b-versatile"):
+    def __init__(self, model: str = "openai/gpt-oss-120b"):
         self.model = model
         self.client = Groq()  # reads GROQ_API_KEY from env
 

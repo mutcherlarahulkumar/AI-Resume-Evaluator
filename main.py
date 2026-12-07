@@ -49,9 +49,11 @@ class StatusResponse(BaseModel):
 
 
 # Built on first use, not at import, so missing keys can't stop the app from starting.
-# lru_cache doesn't cache exceptions, so a fixed .env is picked up on the next request.
+# lru_cache doesn't cache exceptions, and each attempt re-reads .env, so a fixed .env
+# is picked up on the next request without a restart.
 @lru_cache
 def get_pipeline() -> RAGPipeline:
+    load_dotenv(override=True)
     try:
         return RAGPipeline(os.getenv("PINECONE_INDEX", "resume"))
     except Exception as e:
@@ -60,6 +62,7 @@ def get_pipeline() -> RAGPipeline:
 
 @lru_cache
 def get_storage() -> BlobStorage:
+    load_dotenv(override=True)
     connection_string = os.getenv("AZURE_STORAGE_CONNECTION_STRING", "").strip()
     try:
         if not connection_string:
@@ -72,6 +75,7 @@ def get_storage() -> BlobStorage:
 
 @lru_cache
 def get_evaluator() -> ResumeEvaluator:
+    load_dotenv(override=True)
     try:
         return ResumeEvaluator()
     except Exception as e:

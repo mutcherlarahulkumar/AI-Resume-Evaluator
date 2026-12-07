@@ -118,20 +118,23 @@ def test_endpoints():
     app.dependency_overrides = {}
 
 
-def test_status_without_connection_string():
+def test_status_with_bad_connection_string():
     import os
+    from unittest.mock import patch
 
-    saved = os.environ.pop("AZURE_STORAGE_CONNECTION_STRING", None)
+    import main
+
     get_storage.cache_clear()
     try:
-        assert TestClient(app).get("/status").json()["storage"] is False
+        # bypass .env so this never touches the real account
+        for value in ("", "just-an-account-key"):
+            with patch.object(main, "load_dotenv"), patch.dict(os.environ, {"AZURE_STORAGE_CONNECTION_STRING": value}):
+                assert TestClient(app).get("/status").json()["storage"] is False
     finally:
-        if saved is not None:
-            os.environ["AZURE_STORAGE_CONNECTION_STRING"] = saved
         get_storage.cache_clear()
 
 
 if __name__ == "__main__":
     test_endpoints()
-    test_status_without_connection_string()
+    test_status_with_bad_connection_string()
     print("ok")
