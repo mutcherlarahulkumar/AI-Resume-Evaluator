@@ -11,8 +11,11 @@ class RAGPipeline:
         self.chat = ChatModel()
 
     def ingest(self, request: IngestRequest) -> IngestResponse:
-        chunk_ids = self.store.add(Splitter(request.file_path).split())
-        return IngestResponse(chunk_ids=chunk_ids)
+        docs = Splitter(request.file_path).split()
+        if request.source:
+            for doc in docs:
+                doc.metadata["source"] = request.source
+        return IngestResponse(chunk_ids=self.store.add(docs))
 
     def ask(self, request: AskRequest) -> AskResponse:
         docs = self.store.search(request.question, k=request.k)
