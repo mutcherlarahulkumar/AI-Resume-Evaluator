@@ -8,7 +8,10 @@ CONTENT_TYPES = {".txt": "text/plain; charset=utf-8", ".pdf": "application/pdf"}
 
 class BlobStorage:
     def __init__(self, connection_string: str, container_name: str):
-        service = BlobServiceClient.from_connection_string(connection_string)
+        # short timeout/retries so a wrong account name fails in seconds, not minutes
+        service = BlobServiceClient.from_connection_string(
+            connection_string, connection_timeout=10, retry_total=2
+        )
         self.container = service.get_container_client(container_name)
         try:
             self.container.create_container()
